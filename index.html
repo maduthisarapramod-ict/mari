@@ -725,16 +725,26 @@ Happy New Year My Love! 🎆✨
       isPlaying ? pauseMusic() : startMusic();
     });
 
-    document.getElementById('audio-upload').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      bgAudio.src = URL.createObjectURL(file);
-      bgAudio.loop = true;
-      usingCustomAudio = true;
-      clearTimeout(melodyTimer);
-      trackTitle.textContent = file.name;
-      startMusic();
-      showToast('Song loaded & looping! 🎵');
+   document.getElementById('audio-upload').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  // පරණ URL එකක් තියෙනවා නම් memory free කරන්න
+  if (bgAudio.dataset.objectUrl) {
+    URL.revokeObjectURL(bgAudio.dataset.objectUrl);
+  }
+
+  const newUrl = URL.createObjectURL(file);
+  bgAudio.dataset.objectUrl = newUrl;
+  bgAudio.src = newUrl;
+  bgAudio.load(); // අලුත් song එක確実に reload කරන්න
+  bgAudio.loop = true;
+
+  usingCustomAudio = true;
+  clearTimeout(melodyTimer);
+  trackTitle.textContent = file.name;
+  startMusic();
+  showToast('Song loaded & looping! 🎵');
     });
 
     /* ============================================================
